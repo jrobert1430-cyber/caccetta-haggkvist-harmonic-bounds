@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "Harmonic Ball-Growth, a Logarithmic Directed Girth Bound, and Improved All-Orders Caccetta-Haggkvist Thresholds for k >= 6"
+message: "If you use this manuscript or exact verification suite, please cite it using this metadata."
+type: software
+authors:
+  - family-names: Roberts
+    given-names: Josh
+date-released: "2026-12-07"
+repository-code: "https://github.com/jrobert1430-cyber/caccetta-haggkvist-harmonic-bounds"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - Caccetta-Haggkvist conjecture
+  - directed girth
+  - digraphs
+  - harmonic girth inequality
+  - exact rational verification
+abstract: >-
+  Short manuscript and zero-float Python/Z3 verification suite proving three
+  unconditional all-orders results for the Caccetta-Haggkvist conjecture by
+  applying the non-uniform harmonic girth theorem of Aharoni-Berger-Chudnovsky-
+  Guo-Zerbib (2023) inside punctured BFS out-balls: (1) an explicit exact-rational
+  ball-growth bound giving ch(7) <= 3/17 in five lines; (2) an exact harmonic
+  girth bound and closed-form logarithmic bound dgirth(G) < (n-1)/r + 2 ln((n-1)/r)
+  for all g >= 3 (improving Shen 2002 for (n-1)/r <= 7e15); and (3) strong-induction
+  and directed-power bootstrap certificates improving all-orders ch(k) bounds for
+  every k >= 6, including purely elementary ch(7) <= 3467/20000 and bootstrapped
+  ch(6) <= 1867/10000.

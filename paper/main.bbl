@@ -1,0 +1,57 @@
+\begin{thebibliography}{10}
+
+\bibitem{aharoni2023rainbow}
+Ron Aharoni, Eli Berger, Maria Chudnovsky, He~Guo, and Shira Zerbib.
+\newblock Non-uniform degrees and rainbow versions of the {C}accetta--{H}\"aggkvist conjecture.
+\newblock {\em SIAM Journal on Discrete Mathematics}, 37(3):1597--1614, 2023.
+
+\bibitem{caccetta1978minimal}
+Louis Caccetta and Roland H{\"a}ggkvist.
+\newblock On minimal digraphs with given girth.
+\newblock {\em Congressus Numerantium}, 21:181--187, 1978.
+
+\bibitem{chvatal1983short}
+Va{\v{s}}ek Chv{\'a}tal and Endre Szemer{\'e}di.
+\newblock Short cycles in directed graphs.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 35(3):323--327, 1983.
+
+\bibitem{garman2026beaconlight}
+Drew Garman and {BeaconLight Research}.
+\newblock Exact-integer flag-algebra bounds for the {C}accetta--{H}\"aggkvist conjecture ($k = 4, 5, 6, 7$).
+\newblock \url{https://beaconlightresearch.org}, 2026.
+
+\bibitem{hamburger2007note}
+Peter Hamburger, Penny Haxell, and Alexandr Kostochka.
+\newblock On directed triangles in digraphs.
+\newblock {\em Electronic Journal of Combinatorics}, 14(1):N19, 2007.
+
+\bibitem{hladky2017counting}
+Jan Hladk{\'y}, Daniel Kr{\'a}l', and Serguei Norin.
+\newblock Counting flags in triangle-free digraphs.
+\newblock {\em Combinatorica}, 37(1):49--76, 2017.
+
+\bibitem{ismailescu2020caccetta}
+Dan Ismailescu, Jaehoon Lee, and Jinyoung Yang.
+\newblock On the {C}accetta--{H}\"aggkvist conjecture for large girth, 2020.
+
+\bibitem{nishimura1988short}
+Tsuyoshi Nishimura.
+\newblock Short cycles in digraphs.
+\newblock {\em Discrete Mathematics}, 72(1--3):295--298, 1988.
+
+\bibitem{shen1998directed}
+Jian Shen.
+\newblock Directed triangles in digraphs.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 74(2):405--407, 1998.
+
+\bibitem{shen2002directed}
+Jian Shen.
+\newblock On the {C}accetta--{H}\"aggkvist conjecture.
+\newblock {\em Graphs and Combinatorics}, 18(3):645--654, 2002.
+
+\bibitem{uyar2026ch3}
+Ali Uyar.
+\newblock Formally verified all-orders bound $\operatorname{ch}(3) \le 1453/4292$ for the {C}accetta--{H}\"aggkvist conjecture.
+\newblock \url{https://aliuyar.dev}, 2026.
+
+\end{thebibliography}

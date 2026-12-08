@@ -1,0 +1,235 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Harmonic Ball-Growth, a Logarithmic Directed Girth Bound, and Improved All-Orders Caccetta-Haggkvist Thresholds for k >= 6},
+  pdfauthor={Josh Roberts}
+}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\dgirth}{\operatorname{dgirth}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\cpath}[1]{\texttt{\detokenize{#1}}}
+
+\title{\textbf{Harmonic Ball-Growth, a Logarithmic Directed Girth Bound,\\and Improved All-Orders Caccetta--H\"aggkvist Thresholds for $k \ge 6$}}
+\author{Josh Roberts}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Caccetta--H\"aggkvist conjecture (1978) asserts that every finite simple loopless digraph on $n$ vertices with minimum outdegree at least $r \ge 1$ contains a directed cycle of length at most $\lceil n/r \rceil$, or equivalently that the all-orders threshold $\ch(k)$ forcing a cycle of length at most $k$ equals $1/k$. We apply the non-uniform harmonic girth theorem of Aharoni, Berger, Chudnovsky, Guo, and Zerbib (2023) inside punctured breadth-first out-balls $B_{m-1}^+(v)$ and combine it with opposite-ball separation, strong induction on vertex order, and a directed $m$-th power bootstrap $G^{(m)}$. This yields three unconditional all-orders results:
+(1)~an explicit exact-rational ball-growth lower bound giving $\ch(7) \le 3/17 \approx 0.17647$ in five lines (already improving the prior $0.19609$ flag-algebra threshold);
+(2)~a self-contained exact harmonic girth bound $g < (n-1)/r + 2 H_{\lfloor g/2 \rfloor} - c_g$ ($c_g = 3/2$ for even $g \ge 4$, $c_g = 1$ for odd $g \ge 5$) and the closed-form bound $\dgirth(G) < (n-1)/r + 2\ln((n-1)/r)$ for all $g \ge 3$, improving Shen's (2002) $n/r + 73$ for every digraph with $(n-1)/r \le 7 \times 10^{15}$; and
+(3)~an exact-rational strong-induction and directed-power bootstrap certifying improved all-orders bounds for every $k \ge 6$, including purely elementary $\ch(7) \le 3467/20000 = 0.17335$ (zero flag algebras) and bootstrapped $\ch(6) \le 1867/10000 = 0.18670$ (from $c_3 \le 1453/4292$) and $\ch(8) \le 14079/100000 = 0.14079$ (from $c_4 \le 1047/4000$). All exact rational recurrences, Taylor bounds, and boundary Z3 checks are verified with zero floating-point arithmetic.
+
+\medskip
+\noindent\textbf{MSC 2020:} 05C20, 05C38, 05C35.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G = (V, E)$ be a finite simple loopless digraph of order $n = |V| \ge 1$ with minimum outdegree $\delta^+(G) \ge r \ge 1$ (opposite arcs forming directed $2$-cycles are permitted). Let $\dgirth(G)$ denote the length of a shortest directed cycle in $G$. Caccetta and H\"aggkvist~\cite{caccetta1978minimal} conjectured in 1978 that $\dgirth(G) \le \lceil n/r \rceil$, or equivalently, defining
+\[
+  \ch(k) \;:=\; \inf\Bigl\{c > 0 : \text{every finite loopless digraph with }\delta^+(G) \ge c|V(G)|\text{ has }\dgirth(G) \le k\Bigr\},
+\]
+that $\ch(k) = 1/k$ for every integer $k \ge 2$.
+
+For the triangle case $k = 3$, progress has progressed from Shen's elementary $3 - \sqrt{7} \approx 0.35425$~\cite{shen1998directed} through Hamburger--Haxell--Kostochka ($0.35312$)~\cite{hamburger2007note} and Hladk\'y--Kr\'al'--Norin's asymptotic flag-algebra bound ($0.3465$)~\cite{hladky2017counting} to recent formally verified all-orders flag-algebra bounds of $c_3 \le 1453/4292 \approx 0.338537$~\cite{uyar2026ch3} and higher-girth flag-algebra bounds $c_4 \le 1047/4000 = 0.26175$, $c_5 \le 22107/100000 = 0.22107$, $c_6 \le 4909/25000 = 0.19636$, and $c_7 \le 19609/100000 = 0.19609$~\cite{garman2026beaconlight}. For general $k$, Ismailescu, Lee, and Yang~\cite{ismailescu2020caccetta} established an elementary all-orders bound $\ch(k) \le \alpha(k)$ solving $(1-x)^{k-2} = 3x/(2-x)$, which decays as $\Theta((\ln k)/k)$ (e.g., $\alpha(6) \approx 0.21984$, $\alpha(7) \approx 0.19856$, $\alpha(8) \approx 0.18182$, $\alpha(9) \approx 0.16821$, $\alpha(10) \approx 0.15688$). For additive girth bounds, Chv\'atal--Szemer\'edi~\cite{chvatal1983short} ($+2500$) and Nishimura~\cite{nishimura1988short} ($+304$) were sharpened by Shen~\cite{shen2002directed} to $\dgirth(G) \le n/r + 73$.
+
+Separately, Aharoni, Berger, Chudnovsky, Guo, and Zerbib~\cite{aharoni2023rainbow} proved the non-uniform harmonic girth inequality $\dgirth(D) \le 2\sum_{v \in V(D)} (d_D^+(v)+1)^{-1}$ for any sinkless digraph $D$. Applied globally to a regular digraph $G$, this loses a factor of $2$ ($\dgirth(G) \le 2n/(r+1)$). Our main observation is that applying this inequality \emph{locally inside each punctured BFS out-ball} $B_{m-1}^+(v)$ completely cancels the global factor of $2$: it forces rapid growth of $|B_m^+(v)|$, collapses the additive error from $n/r$ to $2\ln((n-1)/r)$, and yields improved all-orders bounds on $\ch(k)$ for every $k \ge 6$.
+
+\section{Harmonic Ball-Growth Theorem}
+
+For completeness, we include a self-contained twelve-line proof of the non-uniform harmonic girth theorem~\cite[Theorem~2.2]{aharoni2023rainbow}.
+
+\begin{lemma}[Aharoni--Berger--Chudnovsky--Guo--Zerbib~\cite{aharoni2023rainbow}]
+\label{lem:abcgz}
+Let $D$ be a finite nonempty simple loopless digraph with no sink ($\delta^+(D) \ge 1$). Then
+\[
+  \dgirth(D) \;\le\; 2\phi(D), \qquad \phi(D) \;:=\; \sum_{v \in V(D)} \frac{1}{d_D^+(v) + 1}.
+\]
+\end{lemma}
+
+\begin{proof}
+Among all nonempty sinkless induced subdigraphs of $D$, choose $K$ minimizing $\phi(K)$, and among minimizers, minimizing $|V(K)|$. Let $S = \{u \in V(K) : d_K^+(u) = 1\}$ and $T = \{u \in V(K) : d_K^+(u) \ge 2\}$. Fix $v \in V(K)$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+  \item If $N_K^-(v) \cap S = \emptyset$, then every vertex of $K - v$ loses at most one out-neighbor and had outdegree $\ge 2$, so $K - v$ is nonempty and sinkless (note $|V(K)| \ge 2$ because $K$ is loopless and sinkless). By $(\phi, |V|)$-minimality, $\phi(K - v) > \phi(K)$, which rearranges to
+  \[
+    \sum_{u \in N_K^-(v)} \frac{1}{d_K^+(u)(d_K^+(u) + 1)} \;>\; \frac{1}{d_K^+(v) + 1}.
+  \]
+  \item If $N_K^-(v) \cap S \neq \emptyset$, pick $u_0 \in N_K^-(v) \cap S$; its single term is $\frac{1}{1 \cdot 2} = \frac{1}{2} \ge \frac{1}{d_K^+(v) + 1}$, with strict inequality whenever $v \in T$ (since $\frac{1}{d_K^+(v)+1} \le \frac{1}{3} < \frac{1}{2}$).
+\end{enumerate}
+Summing $\sum_{u \in N_K^-(v)} \frac{1}{d_K^+(u)(d_K^+(u)+1)} \ge \frac{1}{d_K^+(v)+1}$ over all $v \in V(K)$, the left-hand side equals $\sum_{u \in V(K)} d_K^+(u) \cdot \frac{1}{d_K^+(u)(d_K^+(u)+1)} = \phi(K)$, matching the right-hand side. Hence no strict inequality can occur, forcing $T = \emptyset$. Therefore $d_K^+(u) = 1$ for all $u \in V(K)$, giving $\dgirth(D) \le \dgirth(K) \le |V(K)| = 2\phi(K) \le 2\phi(D)$.
+\end{proof}
+
+\begin{theorem}[Harmonic Ball-Growth Theorem]
+\label{thm:ballgrowth}
+Let $G = (V, E)$ be a finite simple loopless digraph on $n \ge 1$ vertices with $\delta^+(G) \ge r \ge 1$ and $\dgirth(G) \ge g = k + 1 \ge 4$. Set $K := g/2 = (k+1)/2$, and define the rational sequence $\tilde{y}_0 = 0$, $\tilde{y}_1 = 1$, and for $m \ge 2$:
+\begin{equation}
+\label{eq:ytilde}
+  \tilde{y}_m \;=\; \begin{cases}
+    K, & \text{if } \tilde{y}_{m-2} > K - 1 \text{ or } \tilde{y}_{m-1} \ge K,\\[2pt]
+    \min\!\left(K,\; \tilde{y}_{m-1} + \dfrac{K - \tilde{y}_{m-1}}{K - \tilde{y}_{m-2}}\right), & \text{otherwise.}
+  \end{cases}
+\end{equation}
+Then for every $v \in V$ and every $m \in \{1, \dots, k\}$, the punctured out-$m$-ball $B_m^+(v) = \{x \in V \setminus \{v\} : 1 \le \dist_G(v, x) \le m\}$ satisfies $|B_m^+(v)| \ge \tilde{y}_m r$ (strictly for $m \ge 2$ whenever $\tilde{y}_m < K$). Setting $a = \lfloor k/2 \rfloor$ and $b = \lceil k/2 \rceil$, we obtain
+\begin{equation}
+\label{eq:ch-harmonic}
+  \frac{n - 1}{r} \;>\; \tilde{y}_a + \tilde{y}_b
+  \qquad\Longrightarrow\qquad
+  \ch(k) \;\le\; \frac{1}{\tilde{y}_{\lfloor k/2 \rfloor} + \tilde{y}_{\lceil k/2 \rceil}} \;\in\; \Q.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $v \in V$, set $b_m = |B_m^+(v)|$, $L_m = B_m^+(v) \setminus B_{m-1}^+(v)$, and $y_m = b_m / r$. Clearly $y_0 = 0$ and $y_1 = d_G^+(v)/r \ge 1$. For $2 \le m \le k$, consider the induced subdigraph $H := G[B_{m-1}^+(v)]$. Every $x \in B_{m-2}^+(v)$ has no out-neighbor equal to $v$ (otherwise a closed walk of length $\le m-1 < g$), so $N_G^+(x) \subseteq B_{m-1}^+(v)$ and $d_H^+(x) \ge r$. Every $x \in L_{m-1}$ likewise avoids $v$ (otherwise a closed walk of length $\le m \le k < g$) and has $N_G^+(x) \subseteq B_m^+(v) = B_{m-1}^+(v) \cup L_m$, so $d_H^+(x) \ge r - |L_m|$.
+
+If $|L_m| \ge r$, then $y_m \ge y_{m-1} + 1$. Otherwise $|L_m| < r$, so $\delta^+(H) \ge r - |L_m| \ge 1$ ($H$ is nonempty and sinkless) and $\dgirth(H) \ge g$. By Lemma~\ref{lem:abcgz},
+\[
+  K \;=\; \frac{g}{2} \;\le\; \phi(H) \;\le\; \frac{b_{m-2}}{r + 1} + \frac{b_{m-1} - b_{m-2}}{r - |L_m| + 1}
+  \;<\; y_{m-2} + \frac{y_{m-1} - y_{m-2}}{1 - (y_m - y_{m-1})}.
+\]
+Whenever $y_{m-2} < K$, rearranging yields
+\[
+  y_m \;>\; y_{m-1} + 1 - \frac{y_{m-1} - y_{m-2}}{K - y_{m-2}} \;=\; y_{m-1} + \frac{K - y_{m-1}}{K - y_{m-2}} \;=:\; F_K(y_{m-2}, y_{m-1}),
+\]
+which also holds when $|L_m| \ge r$ (since $y_{m-1} \ge y_{m-2}$ implies $(K - y_{m-1})/(K - y_{m-2}) \le 1$). We induct on $m$: if $y_{m-1} \ge K$, then $y_m \ge K \ge \tilde{y}_m$; if $K - 1 < y_{m-2} < K$ and $y_{m-1} < K$, then $0 < K - y_{m-2} < 1$ gives $y_m > y_{m-1} + (K - y_{m-1}) = K \ge \tilde{y}_m$; if $y_{m-2} \le K - 1$ and $y_{m-1} < K$, then on $\{0 \le u \le K - 1,\; 0 \le w \le K\}$ we have $\partial_w F_K = 1 - (K-u)^{-1} \ge 0$ and $\partial_u F_K = (K-w)(K-u)^{-2} \ge 0$, so $F_K$ is jointly monotone increasing and $y_m > F_K(y_{m-2}, y_{m-1}) \ge F_K(\tilde{y}_{m-2}, \tilde{y}_{m-1}) \ge \tilde{y}_m$.
+
+Finally, since $a + b = k < g$, the punctured out-$a$-ball $B_a^+(v)$ and punctured in-$b$-ball $B_b^-(v)$ are disjoint subsets of $V \setminus \{v\}$ for every $v \in V$. Summing $|B_a^+(v)| + |B_b^-(v)| \le n - 1$ over $v \in V$ and using $\sum_v |B_b^-(v)| = \sum_v |B_b^+(v)|$ yields $n(n - 1) \ge \sum_v (|B_a^+(v)| + |B_b^+(v)|) > n(\tilde{y}_a + \tilde{y}_b)r$.
+\end{proof}
+
+\begin{corollary}[Five-Line Elementary Bound at $k = 7$]
+\label{cor:k7-five-line}
+For $k = 7$ ($g = 8$, $K = 4$), \eqref{eq:ytilde} evaluates to $\tilde{y}_1 = 1$, $\tilde{y}_2 = 7/4$, $\tilde{y}_3 = 5/2$, $\tilde{y}_4 = 19/6$, so $\tilde{y}_3 + \tilde{y}_4 = 17/3$ and $\ch(7) \le \mathbf{3/17} \approx 0.1764706$, improving the prior flag-algebra bound $19609/100000 = 0.19609$~\cite{garman2026beaconlight} without computation.
+\end{corollary}
+
+\section{Exact Harmonic and Logarithmic Girth Bounds}
+
+\begin{theorem}[Harmonic and Logarithmic Directed Girth Bounds]
+\label{thm:log-girth}
+Let $G$ be a finite simple loopless digraph of order $n \ge 1$ with $\delta^+(G) \ge r \ge 1$ and directed girth $g \ge 2$. Let $H_M = \sum_{j=1}^M 1/j$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \emph{Exact Harmonic Bound:} For all $g \ge 4$,
+  \begin{equation}
+  \label{eq:harmonic-girth}
+    g \;<\; \frac{n - 1}{r} + 2 H_{\lfloor g/2 \rfloor} - c_g,
+    \qquad
+    c_g := \begin{cases} 3/2, & g \text{ even,}\\ 1, & g \text{ odd.} \end{cases}
+  \end{equation}
+  \item \emph{Closed-Form Logarithmic Bound:} For every oriented digraph ($g \ge 3$),
+  \begin{equation}
+  \label{eq:log-girth}
+    g \;<\; \frac{n - 1}{r} + 2\ln\!\left(\frac{n - 1}{r}\right),
+  \end{equation}
+  and for every simple loopless digraph ($g \ge 2$), $g \le \max\!\left(2,\, \frac{n-1}{r} + 2\ln\frac{n-1}{r}\right) < \frac{n}{r} + 2\ln\frac{n}{r} + 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), set $z_m := K - \tilde{y}_m$ and $e_m := m - \tilde{y}_m = z_m - (K - m)$ with $K = g/2$. Then $z_0 = K$, $z_1 = K - 1$, $e_0 = e_1 = 0$, and while $\tilde{y}_m < K$, \eqref{eq:ytilde} reads $z_m = z_{m-1}(1 - 1/z_{m-2})$. Inductively $0 < z_{m-1} < z_{m-2}$ and $z_{m-1} - z_m = z_{m-1}/z_{m-2} \in (0, 1)$, so $e_m \ge 0$ and $z_{m-2} \ge K - m + 2$. Hence
+\[
+  e_m - e_{m-1} \;=\; 1 - \frac{z_{m-1}}{z_{m-2}} \;=\; \frac{z_{m-2} - z_{m-1}}{z_{m-2}} \;\le\; \frac{1}{K - m + 2}.
+\]
+Note that for $m \le \lfloor g/2 \rfloor$, $z_{m-2} \ge K - m + 2 \ge 2 > 1$, so the clamping branch in~\eqref{eq:ytilde} never activates before $m = \lfloor g/2 \rfloor$. Telescoping from $m = 2$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $g = 2M$ is even ($K = M$, $a = M-1$, $b = M$), then $e_{M-1} \le \sum_{j=3}^M \frac{1}{j} = H_M - \frac{3}{2}$ and $e_M \le \sum_{j=2}^M \frac{1}{j} = H_M - 1$, so $g - (\tilde{y}_a + \tilde{y}_b) = 1 + e_{M-1} + e_M \le 2H_M - \frac{3}{2}$.
+  \item If $g = 2M + 1$ is odd ($K = M + \frac{1}{2}$, $a = b = M$), then $e_M \le \sum_{j=2}^M \frac{1}{j + 1/2} < H_M - 1$, so $g - 2\tilde{y}_M = 1 + 2e_M < 2H_M - 1$.
+\end{itemize}
+Combining with~\eqref{eq:ch-harmonic} gives~\eqref{eq:harmonic-girth}.
+
+For (ii), put $x := (n-1)/r$. At $g = 3$, $x \ge 2$ and $2 + 2\ln 2 > 3$. For $4 \le g \le 25$, exact rational Taylor bounds in \cpath{verify/verify.py} certify $\exp((2H_{\lfloor g/2\rfloor} - c_g)/2) < g - (2H_{\lfloor g/2\rfloor} - c_g) < x$, whence $2H_{\lfloor g/2\rfloor} - c_g < 2\ln x$. For $g \ge 20$ ($M = \lfloor g/2 \rfloor \ge 10$), $H_M \le \ln M + \frac{3}{2} - \ln 2 < \ln(g/2) + 0.81$, so $2H_M - 1 < 0.30\,g$ (checked at $g = 20$ via $e^{2.69} > 10$, with derivative $0.15 - 1/g > 0$), giving $x > 0.70\,g$. Thus $2\ln x > 2\ln g + 2\ln(0.70)$ while $2H_M - 1 \le 2\ln g + 2 - 4\ln 2$; the inequality $2 - 4\ln 2 < 2\ln(0.70)$ is equivalent to $e < 2.80$, which holds identically.
+\end{proof}
+
+\begin{remark}
+Because $2\ln x < 73$ for all $x < e^{36.5} \approx 7.1 \times 10^{15}$ (certified in exact rationals as $e^{36.5} > 7 \times 10^{15}$ in \cpath{verify/verify.py}), Theorem~\ref{thm:log-girth}(ii) strictly improves Shen's $n/r + 73$~\cite{shen2002directed} for every digraph with $(n-1)/r \le 7 \times 10^{15}$.
+\end{remark}
+
+\section{Strong-Induction and Directed-Power Bootstrap}
+
+For $m \ge 1$, define the directed $m$-th power $G^{(m)}$ on $V$ by $u \to_m w \iff w \in B_m^+(u)$. Any directed $t$-cycle in $G^{(m)}$ lifts to a closed walk in $G$ of length in $[t, mt]$, hence $\dgirth(G) \ge k + 1 \implies \dgirth(G^{(m)}) \ge \lceil (k+1)/m \rceil = \lfloor k/m \rfloor + 1$.
+
+\begin{theorem}[Master Bootstrap Theorem]
+\label{thm:bootstrap}
+Fix $k \ge 3$ and $c \in (0, 1)$, and set $K = (k+1)/2$. Define the rational sequence $\hat{y}_0 = 0$, $\hat{y}_1 = 1$, and for $2 \le m \le \lceil k/2 \rceil$:
+\[
+  \hat{y}_m(k, c) \;:=\; \min\!\left(K,\; \max\!\left((1 - c)\hat{y}_{m-1} + 1,\; \hat{y}_{m-1} + \frac{K - \hat{y}_{m-1}}{K - \hat{y}_{m-2}}\right)\right)
+\]
+(clamped to $K$ whenever $\hat{y}_{m-2} > K - 1$ or $\hat{y}_{m-1} \ge K$). If \emph{either}
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $c \cdot (\hat{y}_{\lfloor k/2 \rfloor} + \hat{y}_{\lceil k/2 \rceil}) \ge 1$, or
+  \item $c \cdot \hat{y}_m \ge \gamma_{\lfloor k/m \rfloor}$ for some $m \in \{2, \dots, \lfloor k/2 \rfloor\}$ where $\ch(\lfloor k/m \rfloor) \le \gamma_{\lfloor k/m \rfloor}$ holds for all finite orders,
+\end{enumerate}
+then $\ch(k) \le c$ holds unconditionally for all finite orders $n \ge 1$.
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $n = |V|$. Suppose $G$ is a minimal counterexample of order $n$ with $\delta^+(G) \ge r \ge cn$ and $\dgirth(G) \ge k + 1$. Fix $v \in V$ and $2 \le m \le k$. Since $|B_{m-1}^+(v)| \le n - 1 < n$ and $\dgirth(G[B_{m-1}^+(v)]) \ge k + 1$, strong induction applied to $H = G[B_{m-1}^+(v)]$ yields a vertex $u \in B_{m-1}^+(v)$ with $d_H^+(u) < c\,|B_{m-1}^+(v)|$, forcing $|L_m| > r - c\,b_{m-1}$, i.e., $y_m > (1 - c)y_{m-1} + 1$. Combining this with the harmonic step $y_m > F_K(y_{m-2}, y_{m-1})$ from Theorem~\ref{thm:ballgrowth}---both monotone increasing on $\{0 \le u \le K - 1,\; 0 \le w < K\}$---yields $b_m(v) > \hat{y}_m(k, c)\,r \ge c\,\hat{y}_m(k, c)\,n$ for every $v \in V$. Condition~(a) contradicts opposite-ball separation $\sum_v (|B_a^+(v)| + |B_b^+(v)|) \le n(n - 1)$; condition~(b) gives $\delta^+(G^{(m)}) > \gamma_{\lfloor k/m \rfloor} n$ on a digraph of girth at least $\lfloor k/m \rfloor + 1$, contradicting $\ch(\lfloor k/m \rfloor) \le \gamma_{\lfloor k/m \rfloor}$.
+\end{proof}
+
+Table~\ref{tab:records} separates \emph{Tier~1} (100\% self-contained, zero flag algebras, using only opposite-ball separation or Shen's elementary $c_3 \le 3-\sqrt{7}$) from \emph{Tier~2} (bootstrapping from the published/formally verified all-orders base bounds $c_3 \le 1453/4292$~\cite{uyar2026ch3}, $c_4 \le 1047/4000$, and $c_5 \le 22107/100000$~\cite{garman2026beaconlight}). Every rational certificate in Table~\ref{tab:records} is verified in exact \code{Fraction} arithmetic by \cpath{verify/verify.py}.
+
+\begin{table}[!ht]
+\centering
+\caption{Exact-rational all-orders upper bounds on $\ch(k)$ for $k = 6 \dots 20$ certified by Theorem~\ref{thm:bootstrap}. Tier~1 uses zero flag algebras; Tier~2 bootstraps via $G^{(m)}$ from $c_3, c_4, c_5$.}
+\label{tab:records}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}r r l r r r l@{}}
+\toprule
+$k$ & $1/k$ & Prior SOTA & Harmonic (Thm.~\ref{thm:ballgrowth}) & Tier~1 (Elem.) & Tier~2 (Exact $\Q$) & Mode \\
+\midrule
+6 & 0.16667 & $0.19636$~\cite{garman2026beaconlight} & $7/34 = 0.20588$ & $9821/50000 = 0.19642$ & $\mathbf{1867/10000 = 0.18670}$ & $G^{(2)}{+}c_3$ \\
+7 & 0.14286 & $0.19609$~\cite{garman2026beaconlight} & $\mathbf{3/17 = 0.17647}$ & $\mathbf{3467/20000 = 0.17335}$ & $\mathbf{3467/20000 = 0.17335}$ & $\mathrm{opp}(3,4)$ \\
+8 & 0.12500 & $0.18182$~\cite{ismailescu2020caccetta} & $63/412 = 0.15291$ & $941/6250 = 0.15056$ & $\mathbf{14079/100000 = 0.14079}$ & $G^{(2)}{+}c_4$ \\
+9 & 0.11111 & $0.16821$~\cite{ismailescu2020caccetta} & $80/591 = 0.13536$ & $13369/100000 = 0.13369$ & $\mathbf{2551/20000 = 0.12755}$ & $G^{(3)}{+}c_3$ \\
+10 & 0.10000 & $0.15688$~\cite{ismailescu2020caccetta} & $891/7382 = 0.12070$ & $1493/12500 = 0.11944$ & $\mathbf{11743/100000 = 0.11743}$ & $G^{(2)}{+}c_5$ \\
+11 & 0.09091 & $0.14725$~\cite{ismailescu2020caccetta} & $150/1373 = 0.10925$ & $\mathbf{2707/25000 = 0.10828}$ & $\mathbf{2707/25000 = 0.10828}$ & $\mathrm{opp}(5,6)$ \\
+12 & 0.08333 & $0.13896$~\cite{ismailescu2020caccetta} & $0.09934$ & $4929/50000 = 0.09858$ & $\mathbf{4757/50000 = 0.09514}$ & $G^{(4)}{+}c_3$ \\
+13 & 0.07692 & $0.13171$~\cite{ismailescu2020caccetta} & $0.09132$ & $\mathbf{9071/100000 = 0.09071}$ & $\mathbf{9071/100000 = 0.09071}$ & $\mathrm{opp}(6,7)$ \\
+14 & 0.07143 & $0.12532$~\cite{ismailescu2020caccetta} & $0.08422$ & $\mathbf{2093/25000 = 0.08372}$ & $\mathbf{2093/25000 = 0.08372}$ & $\mathrm{opp}(7,7)$ \\
+15 & 0.06667 & $0.11962$~\cite{ismailescu2020caccetta} & $0.07831$ & $779/10000 = 0.07790$ & $\mathbf{7549/100000 = 0.07549}$ & $G^{(5)}{+}c_3$ \\
+16 & 0.06250 & $0.11451$~\cite{ismailescu2020caccetta} & $0.07303$ & $7263/100000 = 0.07263$ & $\mathbf{713/10000 = 0.07130}$ & $G^{(4)}{+}c_4$ \\
+17 & 0.05882 & $0.10990$~\cite{ismailescu2020caccetta} & $0.06848$ & $\mathbf{213/3125 = 0.06816}$ & $\mathbf{213/3125 = 0.06816}$ & $\mathrm{opp}(8,9)$ \\
+18 & 0.05556 & $0.10570$~\cite{ismailescu2020caccetta} & $0.06435$ & $6407/100000 = 0.06407$ & $\mathbf{3119/50000 = 0.06238}$ & $G^{(6)}{+}c_3$ \\
+19 & 0.05263 & $0.10186$~\cite{ismailescu2020caccetta} & $0.06079$ & $\mathbf{6053/100000 = 0.06053}$ & $\mathbf{6053/100000 = 0.06053}$ & $\mathrm{opp}(9,10)$ \\
+20 & 0.05000 & $0.09834$~\cite{ismailescu2020caccetta} & $0.05744$ & $2863/50000 = 0.05726$ & $\mathbf{177/3125 = 0.05664}$ & $G^{(5)}{+}c_4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explicit Boundaries, Reproducibility, and AI-Assistance Disclosure}
+
+\paragraph{Explicit Boundary.}
+The full Caccetta--H\"aggkvist conjecture ($\ch(k) = 1/k$) remains open for every $k \ge 3$. For $k = 5$, our purely elementary Tier~1 bound gives $2417/10000 = 0.24170$ (improving~\cite{ismailescu2020caccetta}), while Garman's flag-algebra bound $22107/100000$~\cite{garman2026beaconlight} remains stronger. All Tier~2 entries in Table~\ref{tab:records} using $G^{(m)}$ are conditional on the cited all-orders base bounds $c_3, c_4, c_5$, whereas all Harmonic and Tier~1 entries are completely self-contained.
+
+\paragraph{Reproducibility.}
+All verification scripts and C++20 probes are publicly archived at \url{https://github.com/jrobert1430-cyber/caccetta-haggkvist-harmonic-bounds}. Running \code{python3 verify/verify.py} (Python~3 + \code{z3-solver}, zero floating-point arithmetic) executes all five exact suites: Lemma~\ref{lem:abcgz} on 528 sinkless digraphs plus 28 equality witnesses, Theorem~\ref{thm:ballgrowth} ($k = 3 \dots 20$) and empirical ball-growth stress tests on 194 high-girth digraphs, Theorem~\ref{thm:log-girth} exact telescoping and zero-float Taylor certificates (including $e^{36.5} > 7 \times 10^{15}$), all 17 Tier~1 and 15 Tier~2 certificates of Theorem~\ref{thm:bootstrap}, and 6 exact Z3 boundary SAT/UNSAT checks. An unconstrained C++20 simulated-annealing probe (\cpath{verify/search_ch.cpp}) is also included for empirical boundary exploration.
+
+\paragraph{AI-Assistance Disclosure.}
+In preparing this research note and exact verification suite, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with literature cross-checking, proof structuring, and Python/Z3 verification engineering. Every inequality, rational recurrence, Taylor certificate, and Z3 boundary check is deterministically reproduced by \cpath{verify/verify.py}; no LLM or external service is required to check any result.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
